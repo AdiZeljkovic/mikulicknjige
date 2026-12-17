@@ -59,7 +59,7 @@ export default async function UsloviKupovinePage() {
         <div>
           <h2 className="font-serif text-2xl text-graphite mb-4">4. Plaćanje i dostava</h2>
           <p className="text-muted leading-relaxed">
-            Plaćanje se vrši uplatom na račun prema uputi iz e-maila s potvrdom narudžbe; iz inostranstva u eurima na devizni račun. Knjige šaljemo BH Poštom nakon što uplata bude evidentirana. Rok dostave u Bosni i Hercegovini iznosi 2–4 radna dana od slanja pošiljke, a u inostranstvo zavisi od države.
+            Plaćanje se vrši uplatom na račun prema uputi iz e-maila s potvrdom narudžbe; iz inostranstva u eurima na devizni račun. Troškove banke snosi uplatilac, a kod uplate iz inostranstva i troškove posredničkih banaka. Knjige šaljemo BH Poštom nakon što uplata bude evidentirana. Rok dostave u Bosni i Hercegovini iznosi 2–4 radna dana od slanja pošiljke, a u inostranstvo zavisi od države.
           </p>
         </div>
 

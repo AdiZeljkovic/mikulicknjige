@@ -357,6 +357,11 @@ export default function KorpaContent() {
                       : 'Nakon narudžbe na e-mail dobijate uputu za uplatu i tačan iznos.'}{' '}
                     Knjige šaljemo čim uplata bude evidentirana.
                   </p>
+                  <p>
+                    {currency === 'EUR'
+                      ? 'Sve troškove banke, uključujući troškove posredničkih banaka, snosi uplatilac.'
+                      : 'Troškove banke snosi uplatilac.'}
+                  </p>
                 </div>
 
                 {error && <p className="mt-6 text-sm text-red-700" role="alert">{error}</p>}

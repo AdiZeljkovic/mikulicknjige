@@ -26,7 +26,7 @@ function faq(dostavaBih: string) {
     },
     {
       q: 'Načini plaćanja',
-      a: 'Plaćanje se vrši uplatom na račun. Uputu za uplatu (račun, svrhu uplate i iznos) dobijate e-mailom odmah nakon narudžbe. Iz inostranstva se plaća u eurima na devizni račun; IBAN i SWIFT su u e-mailu. Za institucije i pravna lica moguće je virmansko plaćanje uz prethodni dogovor.',
+      a: 'Plaćanje se vrši uplatom na račun. Uputu za uplatu (račun, svrhu uplate i iznos) dobijate e-mailom odmah nakon narudžbe. Iz inostranstva se plaća u eurima na devizni račun; IBAN i SWIFT su u e-mailu. Troškove banke snosi uplatilac (kod uplate iz inostranstva i troškove posredničkih banaka). Za institucije i pravna lica moguće je virmansko plaćanje uz prethodni dogovor.',
     },
     {
       q: 'Cijene',

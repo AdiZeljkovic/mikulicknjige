@@ -90,6 +90,7 @@ function uplataHtml(order: OrderMail) {
         <div style="margin-top:24px;padding:16px 20px;background:#f7f5f0;border-left:3px solid #c41e3a">
           <h3 style="margin:0 0 8px">${domaca ? 'Uputa za uplatu' : 'Uplata iz inostranstva'}</h3>
           <p style="margin:0 0 12px;font-size:14px">Molimo uplatite <strong>${iznos}</strong> na račun ispod. Kao svrhu uplate obavezno navedite broj narudžbe. Knjige šaljemo BH Poštom čim uplata bude evidentirana.</p>
+          <p style="margin:0 0 12px;font-size:14px"><strong>${domaca ? 'Troškove banke snosi uplatilac.' : 'Sve troškove banke, uključujući troškove posredničkih banaka, snosi uplatilac (u nalogu odaberite opciju OUR), tako da na račun stigne puni iznos.'}</strong></p>
           <table style="border-collapse:collapse;font-size:14px">${redoviHtml(domaca ? domaciRedovi(order.id, iznos) : devizniRedovi(order.id, iznos))}</table>
         </div>`
 }
