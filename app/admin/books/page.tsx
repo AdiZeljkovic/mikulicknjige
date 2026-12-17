@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import { formatPrice } from '@/lib/format';
+import { bookEurValue, formatEur, formatPrice } from '@/lib/format';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Plus, Pencil } from 'lucide-react';
@@ -10,7 +10,7 @@ export default async function AdminBooksPage() {
   // (~134 KB po pregledu) koji se u tabeli nigdje ne prikazuje.
   const books = await prisma.book.findMany({
     select: {
-      id: true, title: true, author: true, price: true,
+      id: true, title: true, author: true, price: true, priceEur: true,
       imageUrl: true, inStock: true, featured: true,
       category: { select: { title: true } },
     },
@@ -67,7 +67,12 @@ export default async function AdminBooksPage() {
                     </div>
                   </td>
                   <td className="px-4 py-3 text-gray-600">{book.category?.title ?? '—'}</td>
-                  <td className="px-4 py-3 text-graphite font-medium">{formatPrice(book.price)}</td>
+                  <td className="px-4 py-3 text-graphite font-medium whitespace-nowrap">
+                    {formatPrice(book.price)}
+                    <span className="block text-xs font-normal text-gray-500">
+                      {formatEur(bookEurValue(book))}{book.priceEur === null ? '' : ' (ručno)'}
+                    </span>
+                  </td>
                   <td className="px-4 py-3">
                     <span className={`inline-block text-xs font-medium px-2 py-1 rounded-full ${book.inStock ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
                       {book.inStock ? 'Da' : 'Ne'}

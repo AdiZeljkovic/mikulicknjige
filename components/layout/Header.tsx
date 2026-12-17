@@ -4,8 +4,29 @@ import { useState, useEffect, useTransition } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
+import { Menu, ShoppingBag, X } from 'lucide-react';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'motion/react';
+import { useKorpa } from '@/components/korpa/KorpaProvider';
+
+function KorpaLink() {
+  const { brojKnjiga, spremna } = useKorpa();
+  const pathname = usePathname();
+  const aktivna = pathname === '/korpa';
+  return (
+    <Link
+      href="/korpa"
+      aria-label={brojKnjiga > 0 ? `Korpa, ${brojKnjiga} u korpi` : 'Korpa'}
+      className={`relative min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors hover:text-brand-red ${aktivna ? 'text-brand-red' : 'text-graphite'}`}
+    >
+      <ShoppingBag className="w-5 h-5" strokeWidth={1.5} />
+      {spremna && brojKnjiga > 0 && (
+        <span className="absolute top-1.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-red text-white text-[10px] font-bold leading-[18px] text-center tabular-nums">
+          {brojKnjiga > 99 ? '99+' : brojKnjiga}
+        </span>
+      )}
+    </Link>
+  );
+}
 
 const navItems = [
   { label: 'Početna', href: '/' },
@@ -14,7 +35,7 @@ const navItems = [
   { label: 'Kontakt', href: '/kontakt' },
 ];
 
-export default function Header() {
+export default function Header({ prodaja }: { prodaja: boolean }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [, startTransition] = useTransition();
@@ -74,7 +95,8 @@ export default function Header() {
           </nav>
 
           {/* Actions */}
-          <div className="flex items-center gap-4 sm:gap-6">
+          <div className="flex items-center gap-2 sm:gap-4">
+            {prodaja && <KorpaLink />}
             <button
               aria-label={mobileOpen ? 'Zatvori meni' : 'Otvori meni'}
               onClick={() => setMobileOpen((v) => !v)}

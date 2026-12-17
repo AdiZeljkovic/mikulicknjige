@@ -1,13 +1,13 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { ShoppingCart, ArrowRight, BookOpen, Calendar, Layers, Globe } from 'lucide-react';
+import { ArrowRight, BookOpen, Calendar, Layers, Globe } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { BookUI } from '@/lib/format';
-import { NARUDZBE_UKLJUCENE } from '@/lib/narudzbe';
+import { DodajUKorpuKratko } from '@/components/korpa/DodajUKorpu';
 
-export default function FeaturedBook({ book }: { book: BookUI | null }) {
+export default function FeaturedBook({ book, prodaja }: { book: BookUI | null; prodaja: boolean }) {
   if (!book) return null;
 
   return (
@@ -82,18 +82,15 @@ export default function FeaturedBook({ book }: { book: BookUI | null }) {
             <div className="flex flex-col sm:flex-row sm:items-center gap-6 mt-4">
               <span className="font-serif text-3xl font-bold text-brand-red">
                 {book.price}
-                {book.priceEur && <span className="text-xl font-normal text-muted"> / {book.priceEur}</span>}
+                <span className="text-xl font-normal text-muted"> / {book.priceEur}</span>
               </span>
 
               <div className="flex items-center gap-4">
-                {NARUDZBE_UKLJUCENE && (
-                  <Link
-                    href={`/checkout/${book.id}`}
+                {prodaja && book.inStock && (
+                  <DodajUKorpuKratko
+                    book={book}
                     className="bg-brand-dark hover:bg-brand-red text-white px-8 py-3.5 text-sm font-medium tracking-wide transition-colors flex items-center justify-center gap-2 flex-grow sm:flex-grow-0"
-                  >
-                    <ShoppingCart className="w-4 h-4" />
-                    Naruči
-                  </Link>
+                  />
                 )}
                 <Link
                   href={`/knjige/${book.id}`}

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, BookOpen, ShoppingBag, MessageSquare, Mail, LogOut, ExternalLink } from 'lucide-react';
+import { LayoutDashboard, BookOpen, ShoppingBag, MessageSquare, Mail, LogOut, ExternalLink, Settings } from 'lucide-react';
 import { clsx } from 'clsx';
 
 const navItems = [
@@ -11,6 +11,7 @@ const navItems = [
   { href: '/admin/orders', label: 'Narudžbe', icon: ShoppingBag },
   { href: '/admin/messages', label: 'Poruke', icon: MessageSquare },
   { href: '/admin/newsletter', label: 'Newsletter', icon: Mail },
+  { href: '/admin/postavke', label: 'Postavke prodaje', icon: Settings },
 ];
 
 export default function AdminSidebar() {

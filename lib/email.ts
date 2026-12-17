@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer'
-import { formatPrice } from './format'
-import { PAYMENT_LABELS, type PaymentMethod } from './placanje'
+import { formatMoney } from './format'
+import { domaciRedovi, devizniRedovi } from './placanje'
 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'localhost',
@@ -33,7 +33,7 @@ function esc(value: unknown): string {
     .replace(/'/g, '&#39;')
 }
 
-type OrderData = {
+export type OrderMail = {
   id: number
   firstName: string
   lastName: string
@@ -42,16 +42,13 @@ type OrderData = {
   address: string
   city: string
   zip: string
-  bookPrice: number
-  deliveryFee: number
-  totalPrice: number
-  paymentMethod?: PaymentMethod
+  country: string
   note?: string | null
-}
-
-type BookData = {
-  title: string
-  author: string
+  currency: 'BAM' | 'EUR'
+  items: { title: string; author: string; quantity: number; unitPrice: number }[]
+  subtotal: number
+  deliveryFee: number
+  total: number
 }
 
 type ContactData = {
@@ -61,7 +58,43 @@ type ContactData = {
   message: string
 }
 
-export async function sendOrderConfirmation(order: OrderData, book: BookData) {
+function redoviHtml(redovi: [string, string][]) {
+  return redovi
+    .map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#666;white-space:nowrap;vertical-align:top">${esc(k)}:</td><td style="padding:4px 0"><strong>${esc(v)}</strong></td></tr>`)
+    .join('')
+}
+
+function stavkeHtml(order: OrderMail) {
+  const m = (n: number) => formatMoney(n, order.currency)
+  const redovi = order.items
+    .map(i => `
+          <tr>
+            <td style="padding:8px 0;border-bottom:1px solid #eee"><strong>${esc(i.title)}</strong><br><span style="color:#666;font-size:13px">${esc(i.author)}</span></td>
+            <td style="padding:8px 12px;border-bottom:1px solid #eee;white-space:nowrap;color:#666">${i.quantity} × ${m(i.unitPrice)}</td>
+            <td style="padding:8px 0;border-bottom:1px solid #eee;white-space:nowrap;text-align:right">${m(i.unitPrice * i.quantity)}</td>
+          </tr>`)
+    .join('')
+  return `
+        <table style="width:100%;border-collapse:collapse;margin:20px 0;font-size:15px">
+          ${redovi}
+          <tr><td colspan="2" style="padding:8px 0;color:#666">Dostava (BH Pošta, ${esc(order.country)})</td><td style="padding:8px 0;text-align:right;white-space:nowrap">${m(order.deliveryFee)}</td></tr>
+          <tr><td colspan="2" style="padding:8px 0;font-weight:bold;border-top:2px solid #1a1a1a">Ukupno za uplatu</td><td style="padding:8px 0;font-weight:bold;border-top:2px solid #1a1a1a;text-align:right;white-space:nowrap">${m(order.total)}</td></tr>
+        </table>`
+}
+
+/** Uputa za uplatu: iz BiH na domaći račun u KM, iz inostranstva na devizni račun u eurima. */
+function uplataHtml(order: OrderMail) {
+  const iznos = formatMoney(order.total, order.currency)
+  const domaca = order.currency === 'BAM'
+  return `
+        <div style="margin-top:24px;padding:16px 20px;background:#f7f5f0;border-left:3px solid #c41e3a">
+          <h3 style="margin:0 0 8px">${domaca ? 'Uputa za uplatu' : 'Uplata iz inostranstva'}</h3>
+          <p style="margin:0 0 12px;font-size:14px">Molimo uplatite <strong>${iznos}</strong> na račun ispod. Kao svrhu uplate obavezno navedite broj narudžbe. Knjige šaljemo BH Poštom čim uplata bude evidentirana.</p>
+          <table style="border-collapse:collapse;font-size:14px">${redoviHtml(domaca ? domaciRedovi(order.id, iznos) : devizniRedovi(order.id, iznos))}</table>
+        </div>`
+}
+
+export async function sendOrderConfirmation(order: OrderMail) {
   await transporter.sendMail({
     from: FROM,
     to: order.email,
@@ -69,18 +102,13 @@ export async function sendOrderConfirmation(order: OrderData, book: BookData) {
     html: `
       <div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;color:#1a1a1a">
         <h2 style="border-bottom:2px solid #c41e3a;padding-bottom:12px">Hvala na narudžbi, ${esc(order.firstName)}!</h2>
-        <p>Vaša narudžba je primljena i bit će obrađena u najkraćem roku.</p>
-        <table style="width:100%;border-collapse:collapse;margin:20px 0">
-          <tr><td style="padding:8px 0;color:#666">Knjiga:</td><td style="padding:8px 0"><strong>${esc(book.title)}</strong> — ${esc(book.author)}</td></tr>
-          <tr><td style="padding:8px 0;color:#666">Cijena knjige:</td><td style="padding:8px 0">${formatPrice(order.bookPrice)}</td></tr>
-          <tr><td style="padding:8px 0;color:#666">Dostava:</td><td style="padding:8px 0">${formatPrice(order.deliveryFee)}</td></tr>
-          <tr style="border-top:1px solid #eee"><td style="padding:8px 0;font-weight:bold">Ukupno:</td><td style="padding:8px 0;font-weight:bold">${formatPrice(order.totalPrice)}</td></tr>
-        </table>
+        <p>Vaša narudžba <strong>#${order.id}</strong> je primljena.</p>
+        ${stavkeHtml(order)}
+        ${uplataHtml(order)}
         <h3 style="margin-top:24px">Adresa dostave</h3>
-        <p>${esc(order.firstName)} ${esc(order.lastName)}<br>${esc(order.address)}<br>${esc(order.zip)} ${esc(order.city)}<br>Tel: ${esc(order.phone)}</p>
+        <p>${esc(order.firstName)} ${esc(order.lastName)}<br>${esc(order.address)}<br>${esc(order.zip)} ${esc(order.city)}<br>${esc(order.country)}<br>Tel: ${esc(order.phone)}</p>
         ${order.note ? `<p><strong>Napomena:</strong> ${esc(order.note)}</p>` : ''}
-        <p style="margin-top:24px;font-size:14px">Kontaktirat ćemo vas telefonom ili e-mailom radi potvrde narudžbe i dogovora o dostavi.</p>
-        <p style="color:#666;font-size:14px">Plaćanje: pouzećem pri preuzimanju</p>
+        <p style="margin-top:24px;font-size:14px">Za sva pitanja odgovorite na ovaj e-mail.</p>
         <hr style="border:none;border-top:1px solid #eee;margin:24px 0">
         <p style="color:#999;font-size:12px">Art Rabic — Zmaja od Bosne 4, Sarajevo | mikulicknjige.com</p>
       </div>
@@ -88,22 +116,23 @@ export async function sendOrderConfirmation(order: OrderData, book: BookData) {
   })
 }
 
-export async function sendOrderNotification(order: OrderData, book: BookData) {
+export async function sendOrderNotification(order: OrderMail) {
+  const brojKnjiga = order.items.reduce((n, i) => n + i.quantity, 0)
   await transporter.sendMail({
     from: FROM,
     to: ADMIN,
-    subject: `Nova narudžba #${order.id}: ${book.title}`,
+    replyTo: order.email,
+    subject: `Nova narudžba #${order.id} — ${brojKnjiga} ${brojKnjiga === 1 ? 'knjiga' : brojKnjiga < 5 ? 'knjige' : 'knjiga'}, ${formatMoney(order.total, order.currency)}${order.currency === 'EUR' ? ` (${order.country})` : ''}`,
     html: `
       <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1a1a1a">
         <h2>Nova narudžba #${order.id}</h2>
+        <p style="color:#666">Plaćanje: uplata na račun${order.currency === 'EUR' ? ' (devizni, EUR)' : ''}. Kupcu je poslana uputa za uplatu; knjige poslati kad uplata stigne.</p>
+        ${stavkeHtml(order)}
         <table style="width:100%;border-collapse:collapse">
-          <tr><td style="padding:6px 0;color:#666">Knjiga:</td><td><strong>${esc(book.title)}</strong> — ${esc(book.author)}</td></tr>
           <tr><td style="padding:6px 0;color:#666">Kupac:</td><td>${esc(order.firstName)} ${esc(order.lastName)}</td></tr>
           <tr><td style="padding:6px 0;color:#666">Email:</td><td><a href="mailto:${esc(order.email)}">${esc(order.email)}</a></td></tr>
           <tr><td style="padding:6px 0;color:#666">Telefon:</td><td>${esc(order.phone)}</td></tr>
-          <tr><td style="padding:6px 0;color:#666">Adresa:</td><td>${esc(order.address)}, ${esc(order.zip)} ${esc(order.city)}</td></tr>
-          <tr><td style="padding:6px 0;color:#666">Ukupno:</td><td><strong>${formatPrice(order.totalPrice)}</strong></td></tr>
-          <tr><td style="padding:6px 0;color:#666">Plaćanje:</td><td><strong>${PAYMENT_LABELS[order.paymentMethod ?? 'POUZECE']}</strong></td></tr>
+          <tr><td style="padding:6px 0;color:#666">Adresa:</td><td>${esc(order.address)}, ${esc(order.zip)} ${esc(order.city)}, ${esc(order.country)}</td></tr>
           ${order.note ? `<tr><td style="padding:6px 0;color:#666">Napomena:</td><td>${esc(order.note)}</td></tr>` : ''}
         </table>
       </div>

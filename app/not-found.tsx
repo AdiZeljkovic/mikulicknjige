@@ -17,7 +17,8 @@ export const metadata = {
 export default function NotFound() {
   return (
     <>
-      <Header />
+      {/* 404 je statična i bez korpe — prodajne elemente nosi layout sajta. */}
+      <Header prodaja={false} />
       <main className="flex-1 bg-white flex items-center justify-center px-6 py-32">
       <div className="max-w-lg text-center">
         <p className="text-8xl font-serif text-brand-red/20 mb-6 select-none">404</p>
@@ -41,7 +42,7 @@ export default function NotFound() {
         </div>
       </div>
       </main>
-      <Footer />
+      <Footer prodaja={false} />
     </>
   );
 }

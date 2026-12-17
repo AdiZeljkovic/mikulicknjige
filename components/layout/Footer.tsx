@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { NARUDZBE_UKLJUCENE } from '@/lib/narudzbe';
 
-export default function Footer() {
+export default function Footer({ prodaja }: { prodaja: boolean }) {
   return (
     <footer className="bg-paper border-t border-border-fine pt-20 pb-8">
       <div className="max-w-7xl mx-auto px-6">
@@ -44,7 +43,7 @@ export default function Footer() {
             <h4 className="font-bold text-graphite mb-5 text-sm">Informacije</h4>
             <ul className="flex flex-col gap-3">
               {[
-                ...(NARUDZBE_UKLJUCENE
+                ...(prodaja
                   ? [
                       { label: 'O kupovini', href: '/o-kupovini' },
                       { label: 'Uslovi kupovine', href: '/uslovi-kupovine' },

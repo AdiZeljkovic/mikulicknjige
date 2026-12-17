@@ -1,11 +1,11 @@
 import { prisma } from '@/lib/prisma';
-import { formatPrice, toId } from '@/lib/format';
+import { formatMoney, toId } from '@/lib/format';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import OrderStatusForm from './OrderStatusForm';
 import PaymentPaidForm from './PaymentPaidForm';
-import { PAYMENT_LABELS } from '@/lib/placanje';
+import { PAYMENT_LABELS, svrhaUplate } from '@/lib/placanje';
 
 export default async function AdminOrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -14,9 +14,15 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
 
   const order = await prisma.order.findUnique({
     where: { id: orderId },
-    include: { book: { include: { category: true } } },
+    include: { book: true, items: { orderBy: { id: 'asc' } } },
   });
   if (!order) notFound();
+
+  const m = (n: unknown) => formatMoney(n, order.currency);
+  // Stare narudžbe bez stavki (prije korpe) — prikaži jedinu knjigu.
+  const stavke = order.items.length
+    ? order.items
+    : [{ title: order.book?.title ?? 'Obrisana knjiga', author: order.book?.author ?? '', quantity: 1, unitPrice: order.bookPrice }];
 
   const statusLabels: Record<string, string> = {
     PENDING: 'Na čekanju',
@@ -48,26 +54,39 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             <div className="flex gap-2"><dt className="text-gray-500 w-24 flex-shrink-0">Telefon:</dt><dd className="text-graphite">{order.phone}</dd></div>
             <div className="flex gap-2"><dt className="text-gray-500 w-24 flex-shrink-0">Adresa:</dt><dd className="text-graphite">{order.address}</dd></div>
             <div className="flex gap-2"><dt className="text-gray-500 w-24 flex-shrink-0">Grad:</dt><dd className="text-graphite">{order.city}, {order.zip}</dd></div>
+            <div className="flex gap-2"><dt className="text-gray-500 w-24 flex-shrink-0">Država:</dt><dd className="text-graphite">{order.country}</dd></div>
+            {order.note && (
+              <div className="flex gap-2"><dt className="text-gray-500 w-24 flex-shrink-0">Napomena:</dt><dd className="text-graphite whitespace-pre-wrap">{order.note}</dd></div>
+            )}
           </dl>
         </div>
 
-        {/* Book Info */}
+        {/* Stavke */}
         <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <h2 className="font-semibold text-graphite mb-4">Naručena knjiga</h2>
-          <p className="font-medium text-graphite mb-1">{order.book.title}</p>
-          <p className="text-sm text-gray-500 mb-4">{order.book.author}</p>
+          <h2 className="font-semibold text-graphite mb-4">Naručene knjige</h2>
+          <ul className="divide-y divide-gray-100 mb-4">
+            {stavke.map((s, i) => (
+              <li key={i} className="py-2 flex justify-between gap-4 text-sm">
+                <span>
+                  <span className="block font-medium text-graphite">{s.title}</span>
+                  <span className="block text-gray-500">{s.author} · {s.quantity} × {m(s.unitPrice)}</span>
+                </span>
+                <span className="text-graphite whitespace-nowrap">{m(Number(s.unitPrice) * s.quantity)}</span>
+              </li>
+            ))}
+          </ul>
           <dl className="space-y-2 text-sm">
-            <div className="flex justify-between"><dt className="text-gray-500">Cijena knjige:</dt><dd className="text-graphite">{formatPrice(order.bookPrice)}</dd></div>
-            <div className="flex justify-between"><dt className="text-gray-500">Dostava:</dt><dd className="text-graphite">{formatPrice(order.deliveryFee)}</dd></div>
-            <div className="flex justify-between font-semibold text-base pt-2 border-t border-gray-100"><dt className="text-graphite">Ukupno:</dt><dd className="text-brand-red">{formatPrice(order.totalPrice)}</dd></div>
-            <div className="flex justify-between pt-2"><dt className="text-gray-500">Plaćanje:</dt><dd className="text-graphite font-medium">{PAYMENT_LABELS[order.paymentMethod]}</dd></div>
+            <div className="flex justify-between"><dt className="text-gray-500">Knjige:</dt><dd className="text-graphite">{m(order.bookPrice)}</dd></div>
+            <div className="flex justify-between"><dt className="text-gray-500">Dostava:</dt><dd className="text-graphite">{m(order.deliveryFee)}</dd></div>
+            <div className="flex justify-between font-semibold text-base pt-2 border-t border-gray-100"><dt className="text-graphite">Ukupno:</dt><dd className="text-brand-red">{m(order.totalPrice)}</dd></div>
+            <div className="flex justify-between pt-2"><dt className="text-gray-500">Plaćanje:</dt><dd className="text-graphite font-medium">{PAYMENT_LABELS[order.paymentMethod]}{order.currency === 'EUR' ? ' (devizni, EUR)' : ''}</dd></div>
           </dl>
         </div>
 
         {order.paymentMethod === 'UPLATA' && (
           <div className="bg-white border border-gray-200 rounded-lg p-6 md:col-span-2">
             <h2 className="font-semibold text-graphite mb-1">Uplata na račun</h2>
-            <p className="text-sm text-gray-500 mb-4">Svrha uplate koju kupac navodi: &bdquo;Narudžba knjige #{order.id}&ldquo;</p>
+            <p className="text-sm text-gray-500 mb-4">Svrha uplate koju kupac navodi: &bdquo;{svrhaUplate(order.id)}&ldquo; · iznos {m(order.totalPrice)}</p>
             <PaymentPaidForm orderId={order.id} paidAt={order.paidAt ? order.paidAt.toISOString() : null} />
           </div>
         )}

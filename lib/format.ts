@@ -1,3 +1,5 @@
+import { cijenaEur } from './dostava'
+
 export type BookUI = {
   id: string
   title: string
@@ -7,8 +9,10 @@ export type BookUI = {
   // Brojčana cijena za račun (npr. ukupno sa dostavom). `price` je formatiran
   // tekst sa tačkom za hiljade — parsiranje „3.800,00 KM" nazad u broj daje 3.8.
   priceValue: number
-  // Cijena za inostranstvo („15,00 €"), samo ako je knjiga ima.
-  priceEur?: string
+  // Cijena u eurima („15,00 €") — ručna cijena izdavača ili preračun iz KM.
+  priceEur: string
+  priceEurValue: number
+  inStock: boolean
   image: string
   description?: string
   isbn?: string
@@ -50,11 +54,32 @@ export function formatPrice(price: unknown): string {
   return `${formatAmount(num)} KM`
 }
 
-/** Cijena u eurima — undefined kad je knjiga nema (null/prazno). */
-export function formatPriceEur(price: unknown): string | undefined {
+export function formatEur(price: unknown): string {
   const num = toNumber(price)
-  if (isNaN(num)) return undefined
+  if (isNaN(num)) return '0,00 €'
   return `${formatAmount(num)} €`
+}
+
+/** Iznos u valuti narudžbe (BAM = KM, EUR = €). */
+export function formatMoney(price: unknown, currency: 'BAM' | 'EUR'): string {
+  return currency === 'EUR' ? formatEur(price) : formatPrice(price)
+}
+
+/** Kratak opis narudžbe za admin liste: „Naslov" ili „Naslov ×2 + još 3". */
+export function opisStavki(order: {
+  items: { title: string; quantity: number }[]
+  book?: { title: string } | null
+}): string {
+  const [prva, ...ostale] = order.items
+  if (!prva) return order.book?.title ?? '—'
+  const komada = prva.quantity > 1 ? ` ×${prva.quantity}` : ''
+  return ostale.length ? `${prva.title}${komada} + još ${ostale.length}` : `${prva.title}${komada}`
+}
+
+/** Cijena knjige u eurima: ručna (priceEur) ili preračun iz KM po fiksnom kursu. */
+export function bookEurValue(book: { price: unknown; priceEur?: unknown }): number {
+  const rucna = toNumber(book.priceEur)
+  return cijenaEur(toNumber(book.price) || 0, isNaN(rucna) ? null : rucna)
 }
 
 export function bookToUI(book: {
@@ -63,6 +88,7 @@ export function bookToUI(book: {
   author: string
   price: unknown
   priceEur?: unknown
+  inStock?: boolean
   imageUrl?: string | null
   description?: string | null
   isbn?: string | null
@@ -78,7 +104,9 @@ export function bookToUI(book: {
     category: book.category?.title.toUpperCase() ?? '',
     price: formatPrice(book.price),
     priceValue: toNumber(book.price) || 0,
-    priceEur: formatPriceEur(book.priceEur),
+    priceEur: formatEur(bookEurValue(book)),
+    priceEurValue: bookEurValue(book),
+    inStock: book.inStock ?? true,
     image: book.imageUrl || '/book-placeholder.svg',
     description: book.description ?? undefined,
     isbn: book.isbn ?? undefined,

@@ -1,8 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, CornerDownRight } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import ShareButton from './ShareButton';
-import { NARUDZBE_UKLJUCENE } from '@/lib/narudzbe';
+import DodajUKorpu from '@/components/korpa/DodajUKorpu';
 
 type Book = {
   id: string;
@@ -10,7 +10,8 @@ type Book = {
   author: string;
   category: string;
   price: string;
-  priceEur?: string;
+  priceEur: string;
+  inStock: boolean;
   image: string;
   description?: string;
   isbn?: string;
@@ -19,7 +20,7 @@ type Book = {
   year?: number;
 };
 
-export default function BookDetailContent({ book }: { book: Book }) {
+export default function BookDetailContent({ book, prodaja }: { book: Book; prodaja: boolean }) {
 
   return (
     <div className="bg-white min-h-screen pt-24">
@@ -82,22 +83,15 @@ export default function BookDetailContent({ book }: { book: Book }) {
             <div className="mb-12">
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                 <span className="text-2xl sm:text-3xl md:text-4xl font-serif text-graphite">{book.price}</span>
-                {book.priceEur && (
-                  <span className="text-lg sm:text-xl md:text-2xl font-serif text-muted">
-                    / {book.priceEur}
-                    <span className="block sm:inline sm:ml-2 text-xs font-sans tracking-wide text-muted">za inostranstvo</span>
-                  </span>
-                )}
+                <span className="text-lg sm:text-xl md:text-2xl font-serif text-muted">
+                  / {book.priceEur}
+                  <span className="block sm:inline sm:ml-2 text-xs font-sans tracking-wide text-muted">za inostranstvo</span>
+                </span>
               </div>
 
-              {NARUDZBE_UKLJUCENE && (
-                <Link
-                  href={`/checkout/${book.id}`}
-                  className="mt-6 w-full md:w-auto inline-flex items-center justify-center gap-3 px-10 py-4 text-xs font-bold tracking-widest uppercase transition-all bg-brand-red text-white hover:bg-white hover:text-brand-red border border-brand-red group"
-                >
-                  Kupi knjigu
-                  <CornerDownRight className="w-4 h-4 group-hover:translate-x-1 group-hover:translate-y-1 transition-transform" />
-                </Link>
+              {prodaja && book.inStock && <DodajUKorpu book={book} />}
+              {prodaja && !book.inStock && (
+                <p className="mt-6 text-sm text-muted">Ovaj naslov trenutno nije na stanju.</p>
               )}
             </div>
 

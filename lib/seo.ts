@@ -8,7 +8,6 @@
  */
 
 import type { Metadata } from 'next'
-import { NARUDZBE_UKLJUCENE } from './narudzbe'
 
 export const SITE = {
   name: 'Art Rabic',
@@ -213,7 +212,7 @@ type BookLdInput = {
   inStock: boolean
 }
 
-export function bookLd(book: BookLdInput) {
+export function bookLd(book: BookLdInput, prodaja: boolean) {
   const url = absoluteUrl(`/knjige/${book.id}`)
   const image = absoluteUrl(book.imageUrl || '/book-placeholder.svg')
 
@@ -233,7 +232,7 @@ export function bookLd(book: BookLdInput) {
     ...(book.year ? { datePublished: String(book.year) } : {}),
     ...(bookFormatLd(book.format) ? { bookFormat: bookFormatLd(book.format) } : {}),
     // Bez narudžbi na stranici nema ni ponude — Google ne smije prikazivati „na stanju".
-    ...(NARUDZBE_UKLJUCENE
+    ...(prodaja
       ? {
           offers: {
             '@type': 'Offer',

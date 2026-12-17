@@ -16,7 +16,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
     const order = await prisma.order.findUnique({
       where: { id: parseInt(id) },
-      include: { book: { include: { category: true } } },
+      include: { items: true, book: { include: { category: true } } },
     })
     if (!order) return NextResponse.json({ error: 'Narudžba nije pronađena' }, { status: 404 })
     return NextResponse.json(order)

@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { BookOpen, ShoppingBag, MessageSquare, Mail } from 'lucide-react';
-import { formatPrice } from '@/lib/format';
+import { formatMoney, opisStavki } from '@/lib/format';
+import { prodajaUkljucena } from '@/lib/postavke';
 import Link from 'next/link';
 
 export default async function AdminDashboard() {
@@ -12,9 +13,10 @@ export default async function AdminDashboard() {
     prisma.order.findMany({
       take: 5,
       orderBy: { createdAt: 'desc' },
-      include: { book: true },
+      include: { book: true, items: true },
     }),
   ]);
+  const prodaja = await prodajaUkljucena();
 
   const stats = [
     { label: 'Ukupno knjiga', value: bookCount, icon: BookOpen, href: '/admin/books', color: 'bg-blue-50 text-blue-600' },
@@ -34,6 +36,17 @@ export default async function AdminDashboard() {
   return (
     <div className="p-8">
       <h1 className="text-2xl font-semibold text-graphite mb-8">Kontrolna ploča</h1>
+
+      <Link
+        href="/admin/postavke"
+        className="flex items-center justify-between gap-4 bg-white border border-gray-200 rounded-lg px-6 py-4 mb-6 hover:shadow-md transition-shadow"
+      >
+        <span className="text-sm text-gray-600">
+          Web prodaja:{' '}
+          <strong className={prodaja ? 'text-green-700' : 'text-gray-700'}>{prodaja ? 'uključena' : 'isključena'}</strong>
+        </span>
+        <span className="text-sm text-brand-red">Promijeni</span>
+      </Link>
 
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-10">
@@ -75,8 +88,8 @@ export default async function AdminDashboard() {
                   <tr key={order.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 text-gray-500">#{order.id}</td>
                     <td className="px-6 py-4 text-graphite font-medium">{order.firstName} {order.lastName}</td>
-                    <td className="px-6 py-4 text-gray-600">{order.book.title}</td>
-                    <td className="px-6 py-4 text-graphite font-medium">{formatPrice(order.totalPrice)}</td>
+                    <td className="px-6 py-4 text-gray-600">{opisStavki(order)}</td>
+                    <td className="px-6 py-4 text-graphite font-medium whitespace-nowrap">{formatMoney(order.totalPrice, order.currency)}</td>
                     <td className="px-6 py-4">
                       <span className={`inline-block text-xs font-medium px-2 py-1 rounded-full ${st.cls}`}>{st.label}</span>
                     </td>

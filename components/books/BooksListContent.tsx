@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import type { BookUI } from '@/lib/format';
-import { NARUDZBE_UKLJUCENE } from '@/lib/narudzbe';
+import { DodajUKorpuKratko } from '@/components/korpa/DodajUKorpu';
 
-export default function BooksListContent({ books }: { books: BookUI[] }) {
+export default function BooksListContent({ books, prodaja }: { books: BookUI[]; prodaja: boolean }) {
   return (
     <div className="bg-white min-h-screen pt-24">
       {/* Minimal Header */}
@@ -53,15 +53,22 @@ export default function BooksListContent({ books }: { books: BookUI[] }) {
                 <div className="mt-auto flex items-center justify-between">
                   <span className="font-serif text-lg text-graphite">
                     {book.price}
-                    {book.priceEur && <span className="text-muted text-base"> / {book.priceEur}</span>}
+                    <span className="block text-muted text-base">{book.priceEur}</span>
                   </span>
-                  <Link
-                    href={`/knjige/${book.id}`}
-                    className="text-xs font-bold tracking-widest uppercase text-brand-red hover:text-white px-4 py-2 border border-brand-red hover:bg-brand-red transition-colors"
-                    aria-label={`${NARUDZBE_UKLJUCENE ? 'Kupi' : 'Detalji'}: ${book.title}`}
-                  >
-                    {NARUDZBE_UKLJUCENE ? 'Kupi' : 'Detalji'}
-                  </Link>
+                  {prodaja ? (
+                    <DodajUKorpuKratko
+                      book={book}
+                      className="text-xs font-bold tracking-widest uppercase text-brand-red hover:text-white px-4 py-2 border border-brand-red hover:bg-brand-red transition-colors whitespace-nowrap"
+                    />
+                  ) : (
+                    <Link
+                      href={`/knjige/${book.id}`}
+                      className="text-xs font-bold tracking-widest uppercase text-brand-red hover:text-white px-4 py-2 border border-brand-red hover:bg-brand-red transition-colors"
+                      aria-label={`Detalji: ${book.title}`}
+                    >
+                      Detalji
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>

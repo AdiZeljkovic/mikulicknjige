@@ -6,6 +6,7 @@ import BookDetailContent from '@/components/books/BookDetailContent';
 import JsonLd from '@/components/seo/JsonLd';
 import { bookLd, breadcrumbLd, buildMetadata, bookOgImagePath } from '@/lib/seo';
 import { notFound } from 'next/navigation';
+import { prodajaUkljucena } from '@/lib/postavke';
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -93,7 +94,7 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
   const bookId = toId(id);
   if (!bookId) notFound();
 
-  const book = await getBook(bookId);
+  const [book, prodaja] = await Promise.all([getBook(bookId), prodajaUkljucena()]);
   if (!book) notFound();
 
   return (
@@ -105,8 +106,8 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
           { name: book.title, path: `/knjige/${book.id}` },
         ])}
       />
-      <JsonLd data={bookLd(book)} />
-      <BookDetailContent book={bookToUI(book)} />
+      <JsonLd data={bookLd(book, prodaja)} />
+      <BookDetailContent book={bookToUI(book)} prodaja={prodaja} />
     </>
   );
 }

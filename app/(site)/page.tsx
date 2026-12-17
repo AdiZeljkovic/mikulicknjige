@@ -17,12 +17,13 @@ import PublisherStory from '@/components/home/PublisherStory';
 import Newsletter from '@/components/home/Newsletter';
 import { prisma } from '@/lib/prisma';
 import { bookToUI } from '@/lib/format';
+import { prodajaUkljucena } from '@/lib/postavke';
 
 // Vidi komentar u knjige/page.tsx — baza nije dostupna dok se image gradi.
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [allBooks, featuredBook] = await Promise.all([
+  const [allBooks, featuredBook, prodaja] = await Promise.all([
     prisma.book.findMany({
       where: { inStock: true },
       select: {
@@ -36,10 +37,11 @@ export default async function Home() {
       where: { featured: true },
       select: {
         id: true, title: true, author: true, price: true, priceEur: true, imageUrl: true,
-        description: true, isbn: true, pages: true, format: true, year: true,
+        description: true, isbn: true, pages: true, format: true, year: true, inStock: true,
         category: { select: { title: true } },
       },
     }),
+    prodajaUkljucena(),
   ]);
 
   const books = allBooks.map(bookToUI);
@@ -49,7 +51,7 @@ export default async function Home() {
     <>
       <HeroEditorial />
       <LatestReleases books={books} />
-      <FeaturedBook book={featured} />
+      <FeaturedBook book={featured} prodaja={prodaja} />
       <BenefitsBar />
       <PublisherStory />
       <Newsletter />

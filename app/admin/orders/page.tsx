@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import { formatPrice } from '@/lib/format';
+import { formatMoney, opisStavki } from '@/lib/format';
 import Link from 'next/link';
 
 type OrderStatus = 'PENDING' | 'CONFIRMED' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
@@ -31,7 +31,7 @@ export default async function AdminOrdersPage({
 
   const orders = await prisma.order.findMany({
     where: activeStatus ? { status: activeStatus } : undefined,
-    include: { book: true },
+    include: { book: true, items: true },
     orderBy: { createdAt: 'desc' },
   });
 
@@ -62,7 +62,7 @@ export default async function AdminOrdersPage({
               <tr className="bg-gray-50 text-left">
                 <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">#</th>
                 <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Kupac</th>
-                <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Knjiga</th>
+                <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Knjige</th>
                 <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Ukupno</th>
                 <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
                 <th className="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Datum</th>
@@ -79,9 +79,12 @@ export default async function AdminOrdersPage({
                       <p className="font-medium text-graphite">{order.firstName} {order.lastName}</p>
                       <p className="text-xs text-gray-500">{order.email}</p>
                     </td>
-                    <td className="px-4 py-3 text-gray-600 max-w-[180px] truncate">{order.book.title}</td>
-                    <td className="px-4 py-3 font-medium text-graphite">
-                      {formatPrice(order.totalPrice)}
+                    <td className="px-4 py-3 text-gray-600 max-w-[220px]">
+                      <span className="block truncate">{opisStavki(order)}</span>
+                      {order.currency === 'EUR' && <span className="block text-xs text-gray-500">{order.country}</span>}
+                    </td>
+                    <td className="px-4 py-3 font-medium text-graphite whitespace-nowrap">
+                      {formatMoney(order.totalPrice, order.currency)}
                       {order.paymentMethod === 'UPLATA' && (
                         <span className={`block text-xs font-normal ${order.paidAt ? 'text-green-700' : 'text-amber-700'}`}>
                           {order.paidAt ? 'uplaćeno' : 'čeka uplatu'}

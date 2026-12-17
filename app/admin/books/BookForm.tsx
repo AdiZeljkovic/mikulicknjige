@@ -102,8 +102,9 @@ export default function BookForm({ book, categories = [] }: { book?: BookData; c
           <input name="price" type="number" step="0.01" min="0" required defaultValue={priceValue} className={inputClass} />
         </div>
         <div className="space-y-1">
-          <label className={labelClass}>Cijena za inostranstvo (€)</label>
-          <input name="priceEur" type="number" step="0.01" min="0" defaultValue={book?.priceEur ?? ''} className={inputClass} placeholder="prazno = samo KM" />
+          <label className={labelClass}>Cijena u eurima (€)</label>
+          <input name="priceEur" type="number" step="0.01" min="0" defaultValue={book?.priceEur ?? ''} className={inputClass} placeholder="prazno = automatski iz KM" />
+          <p className="text-xs text-gray-500">Prazno: preračun po kursu 1 € = 1,95583 KM. Upišite iznos samo ako želite drugu cijenu.</p>
         </div>
         <div className="sm:col-span-2 space-y-1">
           <label className={labelClass}>Kategorija</label>

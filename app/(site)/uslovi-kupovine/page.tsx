@@ -1,19 +1,22 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { NARUDZBE_UKLJUCENE } from '@/lib/narudzbe';
+import { prodajaUkljucena } from '@/lib/postavke';
 import JsonLd from '@/components/seo/JsonLd';
 import { breadcrumbLd, buildMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata({
   title: 'Uslovi kupovine',
   description:
-    'Uslovi kupovine knjiga izdavačke kuće Art Rabic — naručivanje, cijene, plaćanje pouzećem, rokovi dostave, reklamacije i povrat.',
+    'Uslovi kupovine knjiga izdavačke kuće Art Rabic — naručivanje, cijene u KM i eurima, plaćanje uplatom na račun, dostava, reklamacije i povrat.',
   path: '/uslovi-kupovine',
 });
 
-export default function UsloviKupovinePage() {
-  if (!NARUDZBE_UKLJUCENE) redirect('/kontakt');
+// Prekidač prodaje dolazi iz admina.
+export const dynamic = 'force-dynamic';
+
+export default async function UsloviKupovinePage() {
+  if (!(await prodajaUkljucena())) redirect('/kontakt');
   return (
     <div className="bg-white min-h-screen pt-24">
       <JsonLd
@@ -42,21 +45,21 @@ export default function UsloviKupovinePage() {
         <div>
           <h2 className="font-serif text-2xl text-graphite mb-4">2. Narudžbe i potvrda</h2>
           <p className="text-muted leading-relaxed">
-            Narudžba se smatra važećom nakon što kupac primi potvrdu putem emaila ili telefonskog poziva. Art Rabic zadržava pravo odbiti narudžbu u slučaju nedostupnosti naslova ili tehničke greške u prikazu cijena.
+            Nakon slanja narudžbe kupac na e-mail dobija potvrdu s brojem narudžbe, pregledom naručenih knjiga i uputom za uplatu. Art Rabic zadržava pravo odbiti narudžbu u slučaju nedostupnosti naslova ili tehničke greške u prikazu cijena; u tom slučaju uplaćeni iznos vraćamo u cijelosti.
           </p>
         </div>
 
         <div>
           <h2 className="font-serif text-2xl text-graphite mb-4">3. Cijene</h2>
           <p className="text-muted leading-relaxed">
-            Sve cijene su iskazane u konvertibilnim markama (KM) i uključuju PDV gdje je primjenjivo. Trošak dostave nije uključen u cijenu knjige i naplaćuje se posebno. Art Rabic zadržava pravo izmjene cijena bez prethodne najave.
+            Cijene su iskazane u konvertibilnim markama (KM) i u eurima i uključuju PDV gdje je primjenjivo. Kupci u Bosni i Hercegovini plaćaju u KM, a kupci iz inostranstva u eurima. Trošak dostave nije uključen u cijenu knjige; iznos se prikazuje u korpi prije potvrde narudžbe. Za narudžbu važe cijene u trenutku narudžbe; Art Rabic zadržava pravo izmjene cijena bez prethodne najave.
           </p>
         </div>
 
         <div>
           <h2 className="font-serif text-2xl text-graphite mb-4">4. Plaćanje i dostava</h2>
           <p className="text-muted leading-relaxed">
-            Plaćanje se vrši pouzećem pri preuzimanju pošiljke. Dostava se vrši na cijelom području Bosne i Hercegovine putem poštanskih i kurirskih službi. Rok dostave iznosi 2–4 radna dana od slanja pošiljke.
+            Plaćanje se vrši uplatom na račun prema uputi iz e-maila s potvrdom narudžbe; iz inostranstva u eurima na devizni račun. Knjige šaljemo BH Poštom nakon što uplata bude evidentirana. Rok dostave u Bosni i Hercegovini iznosi 2–4 radna dana od slanja pošiljke, a u inostranstvo zavisi od države.
           </p>
         </div>
 
@@ -82,7 +85,7 @@ export default function UsloviKupovinePage() {
         </div>
 
         <div className="pt-4 border-t border-border-fine">
-          <p className="text-sm text-muted">Datum posljednje izmjene: juni 2024.</p>
+          <p className="text-sm text-muted">Datum posljednje izmjene: decembar 2026.</p>
         </div>
 
       </section>

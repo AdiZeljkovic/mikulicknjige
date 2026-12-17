@@ -3,6 +3,7 @@ import BooksListContent from '@/components/books/BooksListContent';
 import JsonLd from '@/components/seo/JsonLd';
 import { prisma } from '@/lib/prisma';
 import { bookToUI } from '@/lib/format';
+import { prodajaUkljucena } from '@/lib/postavke';
 import { bookListLd, breadcrumbLd, buildMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata({
@@ -18,14 +19,17 @@ export const metadata: Metadata = buildMetadata({
 export const dynamic = 'force-dynamic';
 
 export default async function BooksPage() {
-  const dbBooks = await prisma.book.findMany({
-    where: { inStock: true },
-    select: {
-      id: true, title: true, author: true, price: true, priceEur: true, imageUrl: true,
-      category: { select: { title: true } },
-    },
-    orderBy: { createdAt: 'desc' },
-  });
+  const [dbBooks, prodaja] = await Promise.all([
+    prisma.book.findMany({
+      where: { inStock: true },
+      select: {
+        id: true, title: true, author: true, price: true, priceEur: true, imageUrl: true,
+        category: { select: { title: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    }),
+    prodajaUkljucena(),
+  ]);
 
   const books = dbBooks.map(bookToUI);
 
@@ -38,7 +42,7 @@ export default async function BooksPage() {
         ])}
       />
       <JsonLd data={bookListLd(dbBooks)} />
-      <BooksListContent books={books} />
+      <BooksListContent books={books} prodaja={prodaja} />
     </>
   );
 }

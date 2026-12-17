@@ -67,7 +67,7 @@ export default function LatestReleases({ books }: { books: BookUI[] }) {
                 <div className="mt-auto flex items-center justify-between pt-4 border-t border-border-fine">
                   <span className="font-semibold text-brand-red">
                     {book.price}
-                    {book.priceEur && <span className="font-normal text-muted"> / {book.priceEur}</span>}
+                    <span className="block font-normal text-sm text-muted">{book.priceEur}</span>
                   </span>
                   <Link
                     href={`/knjige/${book.id}`}
