@@ -99,6 +99,8 @@ export async function sendOrderConfirmation(order: OrderMail) {
   await transporter.sendMail({
     from: FROM,
     to: order.email,
+    // Kupac klikne „Odgovori" → poruka ide na adresu koju izdavač stvarno čita.
+    replyTo: ADMIN,
     subject: `Potvrda narudžbe #${order.id} — Art Rabic`,
     html: `
       <div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;color:#1a1a1a">
