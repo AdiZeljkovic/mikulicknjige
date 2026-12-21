@@ -1,10 +1,9 @@
 /**
  * Centralne SEO konstante i JSON-LD builderi.
  *
- * Sve schema.org vrijednosti moraju biti PROVJERIVE. Telefon i email se
- * namjerno ne navode — vrijednosti na kontakt stranici su placeholderi
- * (+387 33 123 456), a lažan kontakt u strukturiranim podacima Google
- * preuzima kao zvaničan. Dodaj ih tek kad budu potvrđeni.
+ * Sve schema.org vrijednosti moraju biti PROVJERIVE. Adresa i telefoni su
+ * potvrđeni (21.12.2026.) i odavde ih čitaju kontakt stranica, mailovi i
+ * strukturirani podaci. Email se ne navodi dok adresa ne bude potvrđena.
  */
 
 import type { Metadata } from 'next'
@@ -23,11 +22,15 @@ export const SITE = {
   founder: 'Goran Mikulić',
   foundingYear: 1995,
   address: {
-    street: 'Zmaja od Bosne 4',
+    street: 'Hamdije Čemerlića 35',
     postalCode: '71000',
     city: 'Sarajevo',
     country: 'BA',
   },
+  phones: [
+    { label: 'Telefon', display: '+387 33 659 946', href: 'tel:+38733659946' },
+    { label: 'Mobitel', display: '+387 61 182 056', href: 'tel:+38761182056' },
+  ],
 } as const
 
 /** Ruta generičke OG kartice (app/og/route.tsx). */
@@ -161,6 +164,7 @@ export function organizationLd() {
       addressLocality: SITE.address.city,
       addressCountry: SITE.address.country,
     },
+    telephone: SITE.phones.map((p) => p.href.replace('tel:', '')),
     areaServed: 'BA',
   }
 }

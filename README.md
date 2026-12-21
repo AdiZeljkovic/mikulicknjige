@@ -111,7 +111,7 @@ Dvije stvari koje izgledaju kao propust, a nisu:
 
 `/checkout/`, `/admin` i 404 su `noindex`. Checkout se namjerno **ne** zabranjuje u `robots.txt` — zabranjen URL crawler ne dohvati, pa ne vidi ni `noindex`, a i dalje može završiti u indeksu bez opisa.
 
-> `lib/seo.ts` nema telefon ni email. Vrijednosti na kontakt stranici su placeholderi (`+387 33 123 456`, `artrabic.ba`); lažan kontakt u strukturiranim podacima Google preuzima kao zvaničan. Dodaj `contactPoint` tek kad budu potvrđeni pravi.
+> Adresa i telefoni stoje na jednom mjestu, u `SITE` (`lib/seo.ts`); odatle ih čitaju kontakt stranica, mailovi i strukturirani podaci. Email u strukturirane podatke ide tek kad adresa bude potvrđena (`artrabic.ba` na stranici nije).
 
 ### Originalni skenovi
 

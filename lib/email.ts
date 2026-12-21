@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer'
+import { SITE } from './seo'
 import { formatMoney } from './format'
 import { domaciRedovi, devizniRedovi } from './placanje'
 
@@ -113,7 +114,7 @@ export async function sendOrderConfirmation(order: OrderMail) {
         ${order.note ? `<p><strong>Napomena:</strong> ${esc(order.note)}</p>` : ''}
         <p style="margin-top:24px;font-size:14px">Za sva pitanja odgovorite na ovaj e-mail.</p>
         <hr style="border:none;border-top:1px solid #eee;margin:24px 0">
-        <p style="color:#999;font-size:12px">Art Rabic — Zmaja od Bosne 4, Sarajevo | mikulicknjige.com</p>
+        <p style="color:#999;font-size:12px">Art Rabic — ${SITE.address.street}, ${SITE.address.city} | mikulicknjige.com</p>
       </div>
     `,
   })

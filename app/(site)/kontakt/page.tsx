@@ -22,11 +22,7 @@ export default function ContactPage() {
           { name: 'Kontakt', path: '/kontakt' },
         ])}
       />
-      {/*
-        Bez `contactPoint` — telefoni na stranici su placeholderi
-        (+387 33 123 456). Lažan kontakt u strukturiranim podacima Google
-        preuzima kao zvaničan, pa ide tek kad budu potvrđeni pravi brojevi.
-      */}
+      {/* Adresa i telefoni idu kroz Organization u korijenskom layoutu (lib/seo.ts). */}
       <JsonLd
         data={{
           '@context': 'https://schema.org',

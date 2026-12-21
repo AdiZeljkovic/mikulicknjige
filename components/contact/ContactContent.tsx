@@ -2,6 +2,9 @@
 
 import { MapPin, Phone, Mail, Send, ArrowRight } from 'lucide-react';
 import { useState } from 'react';
+import { SITE } from '@/lib/seo';
+
+const mapa = `https://maps.google.com/?q=${encodeURIComponent(`${SITE.address.street}, ${SITE.address.postalCode} ${SITE.address.city}, Bosna i Hercegovina`)}`;
 
 export default function ContactContent() {
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -74,8 +77,8 @@ export default function ContactContent() {
                   <div>
                     <h3 className="text-sm font-bold tracking-wider text-graphite uppercase mb-2">Glavno sjedište</h3>
                     <p className="text-muted leading-relaxed">
-                      Zmaja od Bosne 4<br />
-                      71000 Sarajevo,<br /> Bosna i Hercegovina
+                      {SITE.address.street}<br />
+                      {SITE.address.postalCode} {SITE.address.city},<br /> Bosna i Hercegovina
                     </p>
                   </div>
                 </div>
@@ -86,12 +89,11 @@ export default function ContactContent() {
                   </div>
                   <div>
                     <h3 className="text-sm font-bold tracking-wider text-graphite uppercase mb-2">Telefoni</h3>
-                    <a href="tel:+38733123456" className="block text-muted hover:text-brand-red transition-colors leading-relaxed">
-                      Centrala: +387 33 123 456
-                    </a>
-                    <a href="tel:+38761123456" className="block text-muted hover:text-brand-red transition-colors leading-relaxed">
-                      Prodaja: +387 61 123 456
-                    </a>
+                    {SITE.phones.map((p) => (
+                      <a key={p.href} href={p.href} className="block text-muted hover:text-brand-red transition-colors leading-relaxed">
+                        {p.label}: {p.display}
+                      </a>
+                    ))}
                   </div>
                 </div>
 
@@ -113,7 +115,7 @@ export default function ContactContent() {
             </div>
 
             <a
-              href="https://maps.google.com/?q=Zmaja+od+Bosne+4,+Sarajevo,+Bosnia+and+Herzegovina"
+              href={mapa}
               target="_blank"
               rel="noopener noreferrer"
               className="aspect-video w-full bg-ivory border border-border-fine rounded-sm overflow-hidden relative flex items-center justify-center group hover:border-brand-red transition-colors"
