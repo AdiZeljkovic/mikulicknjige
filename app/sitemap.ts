@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let books: { id: number; title: string; updatedAt: Date; imageUrl: string | null }[] = []
   try {
     books = await prisma.book.findMany({
-      where: { inStock: true },
+      where: { hidden: false },
       select: { id: true, title: true, updatedAt: true, imageUrl: true },
       orderBy: { updatedAt: 'desc' },
     })

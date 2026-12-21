@@ -69,7 +69,7 @@ export async function obracunaj(
   const knjige = stavke.length
     ? await prisma.book.findMany({
         where: { id: { in: stavke.map(s => s.id) } },
-        select: { id: true, title: true, author: true, price: true, priceEur: true, imageUrl: true, inStock: true },
+        select: { id: true, title: true, author: true, price: true, priceEur: true, imageUrl: true, inStock: true, hidden: true },
       })
     : []
   const poId = new Map(knjige.map(k => [k.id, k]))
@@ -78,7 +78,7 @@ export async function obracunaj(
   const unavailable: number[] = []
   for (const s of stavke) {
     const k = poId.get(s.id)
-    if (!k || !k.inStock) {
+    if (!k || !k.inStock || k.hidden) {
       unavailable.push(s.id)
       continue
     }

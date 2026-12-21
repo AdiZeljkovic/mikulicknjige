@@ -86,6 +86,9 @@ export default function FeaturedBook({ book, prodaja }: { book: BookUI | null; p
               </span>
 
               <div className="flex items-center gap-4">
+                {!book.inStock && (
+                  <span className="text-sm font-bold tracking-widest uppercase text-brand-red">Rasprodano</span>
+                )}
                 {prodaja && book.inStock && (
                   <DodajUKorpuKratko
                     book={book}

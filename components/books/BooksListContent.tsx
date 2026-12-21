@@ -38,6 +38,11 @@ export default function BooksListContent({ books, prodaja }: { books: BookUI[]; 
                   {/* Spine subtle effect */}
                   <div className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/30 via-black/10 to-transparent pointer-events-none" />
                   <div className="absolute inset-y-0 left-0 w-[1px] bg-white/30 pointer-events-none" />
+                  {!book.inStock && (
+                    <span className="absolute bottom-4 right-0 bg-brand-red text-white px-4 py-2 text-xs font-bold tracking-widest uppercase">
+                      Rasprodano
+                    </span>
+                  )}
                 </div>
               </Link>
 
@@ -55,7 +60,7 @@ export default function BooksListContent({ books, prodaja }: { books: BookUI[]; 
                     {book.price}
                     <span className="block text-muted text-base">{book.priceEur}</span>
                   </span>
-                  {prodaja ? (
+                  {prodaja && book.inStock ? (
                     <DodajUKorpuKratko
                       book={book}
                       className="text-xs font-bold tracking-widest uppercase text-brand-red hover:text-white px-4 py-2 border border-brand-red hover:bg-brand-red transition-colors whitespace-nowrap"

@@ -111,7 +111,9 @@ Dvije stvari koje izgledaju kao propust, a nisu:
 
 `/checkout/`, `/admin` i 404 su `noindex`. Checkout se namjerno **ne** zabranjuje u `robots.txt` — zabranjen URL crawler ne dohvati, pa ne vidi ni `noindex`, a i dalje može završiti u indeksu bez opisa.
 
-> Adresa i telefoni stoje na jednom mjestu, u `SITE` (`lib/seo.ts`); odatle ih čitaju kontakt stranica, mailovi i strukturirani podaci. Email u strukturirane podatke ide tek kad adresa bude potvrđena (`artrabic.ba` na stranici nije).
+> Adresa, telefoni i email stoje na jednom mjestu, u `SITE` (`lib/seo.ts`); odatle ih čitaju kontakt stranica, meni, mailovi i strukturirani podaci.
+
+> Knjiga sa isključenim „Na stanju" ostaje na stranici sa oznakom „Rasprodano" i ne može se naručiti. Da se knjiga ne vidi nigdje, u adminu se uključi „Sakrij sa stranice" (`hidden`).
 
 ### Originalni skenovi
 

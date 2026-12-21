@@ -6,7 +6,7 @@ import { requireAdmin } from '@/lib/auth'
 export async function GET() {
   try {
     const books = await prisma.book.findMany({
-      where: { inStock: true },
+      where: { hidden: false },
       include: { category: true },
       orderBy: { createdAt: 'desc' },
     })
@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json()
-    const { title, author, price, priceEur, categoryId, imageUrl, description, isbn, pages, format, year, inStock, featured } = body
+    const { title, author, price, priceEur, categoryId, imageUrl, description, isbn, pages, format, year, inStock, hidden, featured } = body
 
     if (!String(title ?? '').trim() || !String(author ?? '').trim()) {
       return NextResponse.json({ error: 'Naslov i autor su obavezni' }, { status: 400 })
@@ -63,6 +63,7 @@ export async function POST(req: NextRequest) {
         format: format || null,
         year: year ? parseInt(year) : null,
         inStock: inStock ?? true,
+        hidden: hidden ?? false,
         featured: featured ?? false,
       },
       include: { category: true },

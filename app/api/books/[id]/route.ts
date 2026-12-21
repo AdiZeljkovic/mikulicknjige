@@ -32,7 +32,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     }
 
     const body = await req.json()
-    const { title, author, price, priceEur, categoryId, imageUrl, description, isbn, pages, format, year, inStock, featured } = body
+    const { title, author, price, priceEur, categoryId, imageUrl, description, isbn, pages, format, year, inStock, hidden, featured } = body
 
     // Ažuriraj SAMO polja koja su stvarno poslana. Ranije je ovdje svako
     // izostavljeno polje bilo postavljeno na null, pa je uređivanje naslova
@@ -80,6 +80,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     if (format !== undefined) data.format = format || null
     if (year !== undefined) data.year = year ? parseInt(year) : null
     if (inStock !== undefined) data.inStock = Boolean(inStock)
+    if (hidden !== undefined) data.hidden = Boolean(hidden)
     if (featured !== undefined) data.featured = Boolean(featured)
 
     const book = await prisma.book.update({
@@ -115,7 +116,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     const orderCount = await prisma.order.count({ where: { bookId } })
     if (orderCount > 0) {
       return NextResponse.json(
-        { error: `Knjiga ima ${orderCount} povezanih narudžbi i ne može se obrisati. Označite je kao "nije na stanju" umjesto brisanja.` },
+        { error: `Knjiga ima ${orderCount} povezanih narudžbi i ne može se obrisati. Umjesto brisanja uključite „Sakrij sa stranice".` },
         { status: 409 }
       )
     }

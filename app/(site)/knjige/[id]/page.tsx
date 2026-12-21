@@ -20,7 +20,7 @@ const getBook = cache((id: number) =>
 export async function generateStaticParams() {
   try {
     const books = await prisma.book.findMany({
-      where: { inStock: true },
+      where: { hidden: false },
       select: { id: true },
     });
     return books.map(b => ({ id: String(b.id) }));
@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!bookId) return notFoundMeta;
 
   const book = await getBook(bookId);
-  if (!book) return notFoundMeta;
+  if (!book || book.hidden) return notFoundMeta;
 
   // Naslov je bez sufiksa — `template` iz korijenskog layouta dodaje „| Art Rabic".
   const title = `${book.title} — ${book.author}`;
@@ -95,7 +95,7 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
   if (!bookId) notFound();
 
   const [book, prodaja] = await Promise.all([getBook(bookId), prodajaUkljucena()]);
-  if (!book) notFound();
+  if (!book || book.hidden) notFound();
 
   return (
     <>

@@ -30,7 +30,10 @@ model Book {
   pages       Int?
   format      String?
   year        Int?
+  // false = na stranici stoji oznaka „Rasprodano", knjiga se ne može naručiti
   inStock     Boolean  @default(true)
+  // true = knjiga se nigdje ne prikazuje na stranici
+  hidden      Boolean  @default(false)
   featured    Boolean  @default(false)
   categoryId  Int?
   category    Category? @relation(fields: [categoryId], references: [id])
@@ -41,8 +44,9 @@ model Book {
 
   @@index([categoryId])
   @@index([featured])
-  // Pokriva stvarni upit kataloga: WHERE inStock = 1 ORDER BY createdAt DESC
   @@index([inStock, createdAt])
+  // Pokriva stvarni upit kataloga: WHERE hidden = 0 ORDER BY createdAt DESC
+  @@index([hidden, createdAt])
 }
 
 model Order {

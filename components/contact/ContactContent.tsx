@@ -103,11 +103,8 @@ export default function ContactContent() {
                   </div>
                   <div>
                     <h3 className="text-sm font-bold tracking-wider text-graphite uppercase mb-2">Elektronska pošta</h3>
-                    <a href="mailto:info@artrabic.ba" className="block text-muted hover:text-brand-red transition-colors leading-relaxed">
-                      info@artrabic.ba
-                    </a>
-                    <a href="mailto:prodaja@artrabic.ba" className="block text-muted hover:text-brand-red transition-colors leading-relaxed">
-                      prodaja@artrabic.ba
+                    <a href={`mailto:${SITE.email}`} className="block text-muted hover:text-brand-red transition-colors leading-relaxed">
+                      {SITE.email}
                     </a>
                   </div>
                 </div>

@@ -17,6 +17,7 @@ type BookData = {
   format?: string | null;
   year?: number | null;
   inStock?: boolean;
+  hidden?: boolean;
   featured?: boolean;
 };
 
@@ -54,6 +55,7 @@ export default function BookForm({ book, categories = [] }: { book?: BookData; c
       format: value('format') || null,
       year: value('year') || null,
       inStock: checked('inStock'),
+      hidden: checked('hidden'),
       featured: checked('featured'),
     };
 
@@ -139,9 +141,19 @@ export default function BookForm({ book, categories = [] }: { book?: BookData; c
           <label className={labelClass}>Godina izdanja</label>
           <input name="year" type="number" min="1800" max="2100" defaultValue={book?.year ?? ''} className={inputClass} />
         </div>
-        <div className="flex items-center gap-3">
-          <input name="inStock" type="checkbox" id="inStock" defaultChecked={book?.inStock ?? true} className="w-4 h-4 accent-brand-red" />
-          <label htmlFor="inStock" className="text-sm font-medium text-gray-700">Na stanju</label>
+        <div className="space-y-1">
+          <div className="flex items-center gap-3">
+            <input name="inStock" type="checkbox" id="inStock" defaultChecked={book?.inStock ?? true} className="w-4 h-4 accent-brand-red" />
+            <label htmlFor="inStock" className="text-sm font-medium text-gray-700">Na stanju</label>
+          </div>
+          <p className="text-xs text-gray-500">Isključeno: knjiga ostaje na stranici sa oznakom „Rasprodano“ i ne može se naručiti.</p>
+        </div>
+        <div className="space-y-1">
+          <div className="flex items-center gap-3">
+            <input name="hidden" type="checkbox" id="hidden" defaultChecked={book?.hidden ?? false} className="w-4 h-4 accent-brand-red" />
+            <label htmlFor="hidden" className="text-sm font-medium text-gray-700">Sakrij sa stranice</label>
+          </div>
+          <p className="text-xs text-gray-500">Uključeno: kupci knjigu ne vide nigdje na stranici.</p>
         </div>
         <div className="flex items-center gap-3">
           <input name="featured" type="checkbox" id="featured" defaultChecked={book?.featured ?? false} className="w-4 h-4 accent-brand-red" />

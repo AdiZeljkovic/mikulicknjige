@@ -23,7 +23,7 @@ export async function GET(
       ? await prisma.book.findUnique({
           where: { id: bookId },
           select: {
-            title: true, author: true, price: true, year: true,
+            title: true, author: true, price: true, year: true, inStock: true,
             category: { select: { title: true } },
           },
         })
@@ -38,7 +38,7 @@ export async function GET(
         label: book.category?.title?.toUpperCase() || 'Art Rabic',
         title: clampText(book.title, 88),
         subtitle: clampText(book.author, 60) + (book.year ? `  ·  ${book.year}.` : ''),
-        badge: formatPrice(book.price),
+        badge: book.inStock ? formatPrice(book.price) : 'Rasprodano',
       })
     : ogCard({
         label: 'Art Rabic',

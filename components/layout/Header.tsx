@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'motion/react';
 import { useKorpa } from '@/components/korpa/KorpaProvider';
+import { SITE } from '@/lib/seo';
 
 function KorpaLink() {
   const { brojKnjiga, spremna } = useKorpa();
@@ -147,8 +148,8 @@ export default function Header({ prodaja }: { prodaja: boolean }) {
 
             <div className="px-6 pb-12 pt-8">
               <p className="text-[10px] text-muted tracking-widest uppercase mb-3">Kontakt</p>
-              <a href="mailto:info@artrabic.ba" className="text-graphite text-sm hover:text-brand-red transition-colors block">
-                info@artrabic.ba
+              <a href={`mailto:${SITE.email}`} className="text-graphite text-sm hover:text-brand-red transition-colors block">
+                {SITE.email}
               </a>
             </div>
           </motion.div>

@@ -90,8 +90,8 @@ export default function BookDetailContent({ book, prodaja }: { book: Book; proda
               </div>
 
               {prodaja && book.inStock && <DodajUKorpu book={book} />}
-              {prodaja && !book.inStock && (
-                <p className="mt-6 text-sm text-muted">Ovaj naslov trenutno nije na stanju.</p>
+              {!book.inStock && (
+                <p className="mt-6 text-lg font-bold tracking-widest uppercase text-brand-red">Rasprodano</p>
               )}
             </div>
 

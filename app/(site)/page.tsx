@@ -25,7 +25,7 @@ export const dynamic = 'force-dynamic';
 export default async function Home() {
   const [allBooks, featuredBook, prodaja] = await Promise.all([
     prisma.book.findMany({
-      where: { inStock: true },
+      where: { inStock: true, hidden: false },
       select: {
         id: true, title: true, author: true, price: true, priceEur: true, imageUrl: true,
         category: { select: { title: true } },
@@ -34,7 +34,7 @@ export default async function Home() {
       take: 5,
     }),
     prisma.book.findFirst({
-      where: { featured: true },
+      where: { featured: true, hidden: false },
       select: {
         id: true, title: true, author: true, price: true, priceEur: true, imageUrl: true,
         description: true, isbn: true, pages: true, format: true, year: true, inStock: true,
